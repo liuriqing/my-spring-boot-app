@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>快递取件平台</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* 原有样式保持不变 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    }
+
+    :root {
+      --primary: #3498db;
+      --primary-dark: #2980b9;
+      --secondary: #2ecc71;
+      --secondary-dark: #27ae60;
+      --danger: #e74c3c;
+      --light: #f5f7fa;
+      --dark: #2c3e50;
+      --gray: #95a5a6;
+      --border: #e0e0e0;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    body {
+      background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--dark);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: all 0.3s ease;
+      position: relative;
+      margin-bottom: 30px;
+    }
+
+    .app-header {
+      background: var(--primary);
+      color: white;
+      padding: 25px 30px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-header::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+    }
+
+    .app-header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .app-header p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    .app-content {
+      padding: 30px;
+    }
+
+    .page {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 1.05rem;
+      transition: all 0.3s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 8px rgba(52, 152, 219, 0.4);
+    }
+
+    .btn-success {
+      background: var(--secondary);
+      color: white;
+      box-shadow: 0 4px 6px rgba(46, 204, 113, 0.3);
+    }
+
+    .btn-success:hover {
+      background: var(--secondary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 8px rgba(46, 204, 113, 0.4);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .info-card {
+      background: var(--light);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      font-weight: 600;
+      color: var(--gray);
+      flex: 1;
+    }
+
+    .info-value {
+      color: var(--dark);
+      text-align: right;
+      flex: 1;
+      font-weight: 500;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .status-0 {
+      background: #fff9c4;
+      color: #f57f17;
+    }
+
+    .status-1 {
+      background: #c8e6c9;
+      color: #2e7d32;
+    }
+
+    .action-section {
+      display: flex;
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    .action-section .btn {
+      flex: 1;
+    }
+
+    .loading-container {
+      text-align: center;
+      padding: 40px 0;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid rgba(52, 152, 219, 0.2);
+      border-top: 5px solid var(--primary);
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .error-message {
+      background: #ffebee;
+      color: var(--danger);
+      padding: 14px;
+      border-radius: 10px;
+      margin: 15px 0;
+      text-align: center;
+      font-weight: 500;
+      animation: shake 0.5s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    .success-message {
+      background: #e8f5e9;
+      color: var(--secondary-dark);
+      padding: 20px;
+      border-radius: 10px;
+      margin: 25px 0;
+      text-align: center;
+      animation: popIn 0.4s ease;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .success-icon {
+      font-size: 3rem;
+      color: var(--secondary-dark);
+      margin-bottom: 15px;
+      animation: bounce 1s ease infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .qr-container {
+      text-align: center;
+      margin: 25px 0;
+      padding: 20px;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    .qr-placeholder {
+      width: 160px;
+      height: 160px;
+      background: #f9f9f9;
+      margin: 0 auto 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+    }
+
+    .qr-placeholder i {
+      font-size: 3.5rem;
+      color: var(--gray);
+    }
+
+    .app-footer {
+      color: rgba(255, 255, 255, 0.8);
+      text-align: center;
+      margin-top: 30px;
+      font-size: 0.9rem;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .tabs {
+      display: flex;
+      background: #f0f5ff;
+      border-radius: 10px;
+      padding: 6px;
+      margin-bottom: 25px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--gray);
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .tab.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .user-login-form {
+      margin-top: 20px;
+    }
+
+    .register-link {
+      text-align: center;
+      margin-top: 20px;
+      color: var(--gray);
+    }
+
+    .register-link a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .app-container {
+        max-width: 100%;
+      }
+
+      .app-header h1 {
+        font-size: 2rem;
+      }
+
+      .app-content {
+        padding: 20px;
+      }
+
+      .action-section {
+        flex-direction: column;
+      }
+
+      #ai-chat-modal .modal-content {
+        width: 95% !important;
+        height: 85vh !important;
+        max-height: 500px !important;
+      }
+    }
+
+    /* ==================== 新增样式：悬浮球和模态框 ==================== */
+
+    .floating-button {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 60px;
+      height: 60px;
+      background-color: var(--primary);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+      cursor: pointer; /* 默认为点击光标 */
+      z-index: 1000;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      touch-action: none; /* 防止在移动设备上触发默认行为 */
+    }
+
+    .floating-button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(52, 152, 219, 0.5);
+    }
+
+    /* 拖动时改变光标样式 */
+    .floating-button.dragging {
+      cursor: grabbing;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(5px);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      position: relative;
+      background-color: #fefefe;
+      width: 90%;
+      max-width: 600px;
+      height: 80vh;
+      max-height: 600px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      color: #aaa;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 2001;
+    }
+
+    .modal-close:hover,
+    .modal-close:focus {
+      color: black;
+      text-decoration: none;
+    }
+
+    #chat-container {
+      width: 100%;
+      height: 100%;
+      background-color: #fff;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #chat-history {
+      flex-grow: 1;
+      padding: 20px;
+      padding-top: 50px;
+      overflow-y: auto;
+    }
+
+    .message-wrapper {
+      display: flex;
+      margin-bottom: 15px;
+    }
+
+    .message {
+      padding: 10px 15px;
+      border-radius: 18px;
+      line-height: 1.5;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+
+    .user-message {
+      background-color: var(--primary);
+      color: white;
+      margin-left: auto;
+      border-bottom-right-radius: 4px;
+    }
+
+    .ai-message {
+      background-color: #e5e5ea;
+      color: black;
+      margin-right: auto;
+      border-bottom-left-radius: 4px;
+    }
+
+    #input-area {
+      display: flex;
+      padding: 15px;
+      border-top: 1px solid #eee;
+    }
+
+    #user-input-ai {
+      flex-grow: 1;
+      border: 1px solid #ccc;
+      border-radius: 20px;
+      padding: 10px 15px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    #send-button-ai {
+      margin-left: 10px;
+      padding: 10px 20px;
+      border: none;
+      background-color: var(--primary);
+      color: white;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background-color 0.2s;
+    }
+
+    #send-button-ai:hover {
+      background-color: var(--primary-dark);
+    }
+
+    #send-button-ai:disabled {
+      background-color: #cccccc;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- 快递取件平台的HTML内容保持不变 -->
+  <div class="app-header">
+    <h1><i class="fas fa-box-open"></i> 快递取件平台</h1>
+    <p>安全、便捷的自助取件服务</p>
+  </div>
+  <div class="app-content">
+    <!-- ... (此处省略了原有的页面HTML，以保持代码简洁) ... -->
+    <!-- 新增：用户登录页面 -->
+    <div id="userLoginPage" class="page active">
+      <h2 style="text-align: center; margin-bottom: 25px;">用户登录</h2>
+
+      <div class="form-group">
+        <label for="username"><i class="fas fa-user"></i> 用户名</label>
+        <input
+                type="text"
+                id="usernameInput"
+                class="form-control"
+                placeholder="请输入用户名"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="passwordInput"><i class="fas fa-lock"></i> 密码</label>
+        <input
+                type="password"
+                id="passwordInput"
+                class="form-control"
+                placeholder="请输入密码"
+        >
+      </div>
+
+      <div id="loginErrorMessage" class="error-message" style="display: none;">
+        用户名或密码错误
+      </div>
+
+      <button id="loginBtn" class="btn btn-primary">
+        <i class="fas fa-sign-in-alt"></i> 登录
+      </button>
+
+      <div class="register-link">
+        <p><a href="login.html">后台登录</a></p>
+      </div>
+    </div>
+
+    <!-- 取件登录页面 -->
+    <div id="pickupLoginPage" class="page">
+      <div class="tabs">
+        <div class="tab active" data-tab="code">取件码登录</div>
+        <div class="tab" data-tab="qr">扫码取件</div>
+      </div>
+
+      <div id="codeLogin">
+        <div class="form-group">
+          <label for="pickupCode"><i class="fas fa-barcode"></i> 取件码</label>
+          <input
+                  type="text"
+                  id="pickupCode"
+                  class="form-control"
+                  placeholder="请输入6位取件码"
+                  maxlength="6"
+          >
+          <small style="display: block; margin-top: 8px; color: var(--gray);">
+            取件码为6位字母数字组合（例如：A1B2C3）
+          </small>
+        </div>
+
+        <div id="errorMessage" class="error-message" style="display: none;">
+          取件码无效，请检查后重新输入
+        </div>
+
+        <button id="submitBtn" class="btn btn-primary">
+          <i class="fas fa-search"></i> 查询快递
+        </button>
+      </div>
+
+      <div id="qrLogin" style="display: none;">
+        <div class="qr-container">
+          <h3>扫码取件</h3>
+          <div class="qr-placeholder">
+            <i class="fas fa-qrcode"></i>
+          </div>
+          <p>使用手机扫描二维码取件</p>
+        </div>
+
+        <button class="btn btn-outline" id="switchToCodeBtn">
+          <i class="fas fa-exchange-alt"></i> 切换到取件码登录
+        </button>
+      </div>
+
+      <button class="btn btn-outline" id="logoutBtn" style="margin-top: 20px;">
+        <i class="fas fa-sign-out-alt"></i> 退出登录
+      </button>
+    </div>
+    <!-- 快递详情页面 -->
+    <div id="detailPage" class="page">
+      <div class="info-card">
+        <div class="info-row">
+          <span class="info-label">快递单号：</span>
+          <span class="info-value" id="expressNumber">SF1234567890</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">收件人：</span>
+          <span class="info-value" id="username">张先生</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">联系电话：</span>
+          <span class="info-value" id="userphone">138****5678</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">快递公司：</span>
+          <span class="info-value" id="company">顺丰速运</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">入库时间：</span>
+          <span class="info-value" id="intime">2023-10-15 14:30:25</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">出库时间：</span>
+          <span class="info-value" id="outtime">未出库</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">取件码：</span>
+          <span class="info-value" id="code" style="font-weight: 700; color: var(--primary);">A1B2C3</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">状态：</span>
+          <span class="status-badge status-0" id="statusBadge">待取件</span>
+        </div>
+      </div>
+
+      <div id="pickupSection">
+        <div class="action-section">
+          <button id="pickupBtn" class="btn btn-success">
+            <i class="fas fa-check-circle"></i> 确认取件
+          </button>
+          <button id="backBtn" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> 返回
+          </button>
+        </div>
+      </div>
+
+      <div id="successMessage" class="success-message" style="display: none;">
+        <div class="success-icon">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <h3>取件成功！</h3>
+        <p>3秒后将自动返回取件登录页面</p>
+      </div>
+    </div>
+
+    <!-- 加载页面 -->
+    <div id="loadingPage" class="page">
+      <div class="loading-container">
+        <div class="spinner"></div>
+        <p id="loadingText">正在加载快递信息...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 新增：悬浮球按钮 -->
+<div class="floating-button" id="floating-button">
+  <i class="fas fa-robot"></i>
+</div>
+
+<!-- 新增：AI对话模态框 -->
+<div id="ai-chat-modal" class="modal">
+  <div class="modal-content">
+    <span class="modal-close" id="modal-close">&times;</span>
+    <div id="chat-container">
+      <div id="chat-history"></div>
+      <div id="input-area">
+        <input type="text" id="user-input-ai" placeholder="输入你的问题..." autocomplete="off">
+        <button id="send-button-ai">发送</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="app-footer">
+  <p>© 2023 快递取件平台 | 客服电话: 400-123-4567</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+  // --- 原有快递平台的JavaScript代码保持不变 ---
+
+  // API基础URL
+  const API_BASE_URL = 'http://localhost:8081/api';
+
+  // ... (此处省略了原有的JavaScript逻辑，以保持代码简洁) ...
+  // 页面元素
+  const pages = {
+    userLogin: document.getElementById('userLoginPage'),
+    pickupLogin: document.getElementById('pickupLoginPage'),
+    detail: document.getElementById('detailPage'),
+    loading: document.getElementById('loadingPage')
+  };
+
+  // 用户登录页元素
+  const usernameInput = document.getElementById('usernameInput');
+  const passwordInput = document.getElementById('passwordInput');
+  const loginBtn = document.getElementById('loginBtn');
+  const loginErrorMessage = document.getElementById('loginErrorMessage');
+  const registerLink = document.getElementById('registerLink');
+
+  // 取件登录页元素
+  const pickupCodeInput = document.getElementById('pickupCode');
+  const submitBtn = document.getElementById('submitBtn');
+  const errorMessage = document.getElementById('errorMessage');
+  const tabs = document.querySelectorAll('.tab');
+  const codeLogin = document.getElementById('codeLogin');
+  const qrLogin = document.getElementById('qrLogin');
+  const switchToCodeBtn = document.getElementById('switchToCodeBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  // 详情页元素
+  const expressNumberEl = document.getElementById('expressNumber');
+  const usernameEl = document.getElementById('username');
+  const userphoneEl = document.getElementById('userphone');
+  const companyEl = document.getElementById('company');
+  const intimeEl = document.getElementById('intime');
+  const codeEl = document.getElementById('code');
+  const statusBadge = document.getElementById('statusBadge');
+  const pickupBtn = document.getElementById('pickupBtn');
+  const backBtn = document.getElementById('backBtn');
+  const successMessage = document.getElementById('successMessage');
+  const pickupSection = document.getElementById('pickupSection');
+  const loadingText = document.getElementById('loadingText');
+
+  // 显示页面函数
+  function showPage(pageId) {
+    Object.keys(pages).forEach(page => {
+      pages[page].classList.remove('active');
+    });
+    const pageElement = document.getElementById(pageId + 'Page');
+    if (pageElement) {
+      pageElement.classList.add('active');
+    }
+  }
+
+  // 添加出库时间元素引用
+  const outtimeEl = document.getElementById('outtime');
+
+  // 更新快递状态显示
+  function updateStatus(status) {
+    if (status === 0) {
+      statusBadge.className = 'status-badge status-0';
+      statusBadge.textContent = '待取件';
+      pickupSection.style.display = 'block';
+      successMessage.style.display = 'none';
+    } else {
+      statusBadge.className = 'status-badge status-1';
+      statusBadge.textContent = '已取件';
+      pickupSection.style.display = 'none';
+      successMessage.style.display = 'block';
+    }
+  }
+
+  // 初始化详情页数据
+  function initDetailPage(express) {
+    expressNumberEl.textContent = express.number;
+    usernameEl.textContent = express.username;
+    userphoneEl.textContent = express.userphone;
+    companyEl.textContent = express.company;
+    intimeEl.textContent = new Date(express.intime).toLocaleString();
+    codeEl.textContent = express.code;
+
+    if (express.outtime) {
+      outtimeEl.textContent = new Date(express.outtime).toLocaleString();
+    } else {
+      outtimeEl.textContent = '未出库';
+    }
+
+    updateStatus(express.status);
+  }
+
+  // 用户登录功能
+  loginBtn.addEventListener('click', function() {
+    const username = usernameInput.value.trim();
+    const password = passwordInput.value.trim();
+
+    if (!username || !password) {
+      loginErrorMessage.textContent = "用户名和密码不能为空";
+      loginErrorMessage.style.display = 'block';
+      return;
+    }
+
+    loadingText.textContent = "正在验证用户信息...";
+    showPage('loading');
+
+    axios.post(`${API_BASE_URL}/user-login`, {
+      username: username,
+      password: password
+    })
+            .then(response => {
+              if (response.data.success) {
+                currentUser = response.data.user;
+                loginErrorMessage.style.display = 'none';
+                showPage('pickupLogin');
+              } else {
+                loginErrorMessage.textContent = response.data.message || "登录失败";
+                loginErrorMessage.style.display = 'block';
+                showPage('userLogin');
+              }
+            })
+            .catch(error => {
+              console.error('登录失败:', error);
+              loginErrorMessage.textContent = "登录失败，请稍后重试";
+              loginErrorMessage.style.display = 'block';
+              showPage('userLogin');
+            });
+  });
+
+  // 标签切换功能
+  tabs.forEach(tab => {
+    tab.addEventListener('click', function() {
+      const tabType = this.getAttribute('data-tab');
+      tabs.forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      if (tabType === 'code') {
+        codeLogin.style.display = 'block';
+        qrLogin.style.display = 'none';
+      } else {
+        codeLogin.style.display = 'none';
+        qrLogin.style.display = 'block';
+      }
+    });
+  });
+
+  // 切换到取件码登录
+  switchToCodeBtn.addEventListener('click', function() {
+    tabs[0].click();
+  });
+
+  // 提交取件码
+  submitBtn.addEventListener('click', function() {
+    const code = pickupCodeInput.value.trim().toUpperCase();
+    if (code.length !== 6) {
+      errorMessage.textContent = "取件码必须是6位字符";
+      errorMessage.style.display = 'block';
+      return;
+    }
+    loadingText.textContent = "正在查询快递信息...";
+    showPage('loading');
+    axios.get(`${API_BASE_URL}/express/byCode/${code}`)
+            .then(response => {
+              if (response.data.success && response.data.express) {
+                currentExpress = response.data.express;
+                initDetailPage(response.data.express);
+                showPage('detail');
+              } else {
+                errorMessage.textContent = "未找到匹配的快递信息";
+                errorMessage.style.display = 'block';
+                showPage('pickupLogin');
+              }
+            })
+            .catch(error => {
+              console.error('查询快递失败:', error);
+              errorMessage.textContent = "查询快递失败，请稍后重试";
+              errorMessage.style.display = 'block';
+              showPage('pickupLogin');
+            });
+  });
+
+  // 确认取件按钮
+  pickupBtn.addEventListener('click', function() {
+    loadingText.textContent = "正在更新快递状态...";
+    showPage('loading');
+    const requestData = {
+      expressId: currentExpress.id
+    };
+    console.log("发送取件请求:", JSON.stringify(requestData));
+    axios.post(`${API_BASE_URL}/express/pickup`, requestData)
+            .then(response => {
+              console.log("取件响应:", response.data);
+              if (response.data.success) {
+                currentExpress.outtime = response.data.outtime;
+                outtimeEl.textContent = new Date(currentExpress.outtime).toLocaleString();
+                updateStatus(1);
+                showPage('detail');
+                setTimeout(() => {
+                  showPage('pickupLogin');
+                  pickupCodeInput.value = '';
+                  errorMessage.style.display = 'none';
+                }, 3000);
+              } else {
+                alert('取件操作失败: ' + (response.data.message || '未知错误'));
+                showPage('detail');
+              }
+            })
+            .catch(error => {
+              console.error('更新快递状态失败:', error);
+              if (error.response) {
+                console.error('响应数据:', error.response.data);
+                console.error('响应状态:', error.response.status);
+              }
+              alert('更新快递状态失败: ' + error.message);
+              showPage('detail');
+            });
+  });
+
+  // 返回按钮
+  backBtn.addEventListener('click', function() {
+    showPage('pickupLogin');
+    pickupCodeInput.value = '';
+    errorMessage.style.display = 'none';
+  });
+
+  // 退出登录按钮
+  logoutBtn.addEventListener('click', function() {
+    currentUser = null;
+    usernameInput.value = '';
+    passwordInput.value = '';
+    showPage('userLogin');
+  });
+
+  // 初始化页面
+  document.addEventListener('DOMContentLoaded', function() {
+    showPage('userLogin');
+  });
+
+
+  // ==================== 新增：悬浮球和AI对话的JavaScript逻辑 ====================
+
+  // --- 悬浮球拖动逻辑 ---
+  const floatingButton = document.getElementById('floating-button');
+  const modal = document.getElementById('ai-chat-modal');
+  const modalCloseBtn = document.getElementById('modal-close');
+
+  let isDragging = false;
+  let offsetX, offsetY;
+  let initialX, initialY; // 新增：记录初始位置
+
+  floatingButton.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    floatingButton.classList.add('dragging'); // 添加拖动时的样式
+
+    const rect = floatingButton.getBoundingClientRect();
+    // 计算鼠标相对于悬浮球左上角的位置
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+
+    // 记录悬浮球的初始位置
+    initialX = rect.left;
+    initialY = rect.top;
+
+    e.preventDefault();
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+
+    let newLeft = e.clientX - offsetX;
+    let newTop = e.clientY - offsetY;
+
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const buttonWidth = floatingButton.offsetWidth;
+    const buttonHeight = floatingButton.offsetHeight;
+
+    newLeft = Math.max(0, Math.min(newLeft, viewportWidth - buttonWidth));
+    newTop = Math.max(0, Math.min(newTop, viewportHeight - buttonHeight));
+
+    floatingButton.style.left = `${newLeft}px`;
+    floatingButton.style.top = `${newTop}px`;
+    floatingButton.style.bottom = 'auto';
+    floatingButton.style.right = 'auto';
+  });
+
+  document.addEventListener('mouseup', (e) => {
+    if (!isDragging) return;
+
+    isDragging = false;
+    floatingButton.classList.remove('dragging'); // 移除拖动时的样式
+
+    // 获取悬浮球的最终位置
+    const finalRect = floatingButton.getBoundingClientRect();
+    const finalX = finalRect.left;
+    const finalY = finalRect.top;
+
+    // 判断是否发生了移动（考虑到微小的像素抖动，设置一个阈值）
+    const moved = Math.abs(finalX - initialX) > 5 || Math.abs(finalY - initialY) > 5;
+
+    // 如果没有移动，则认为是点击，打开模态框
+    if (!moved) {
+      modal.style.display = 'flex';
+      document.getElementById('user-input-ai').focus();
+    }
+  });
+
+  // --- 模态框控制逻辑 ---
+
+  // 点击关闭按钮关闭模态框
+  modalCloseBtn.addEventListener('click', () => {
+    modal.style.display = 'none';
+  });
+
+  // 点击模态框外部区域关闭模态框
+  window.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.style.display = 'none';
+    }
+  });
+
+  // --- AI对话逻辑 ---
+
+  // 1. 在这里替换成你自己的硅基流动API密钥
+  const API_KEY = "sk-gfldszdskyvfrrjadvwybyadkxbvwceybwofupkoslnpxsik";
+  const API_URL = "https://api.siliconflow.cn/v1/chat/completions";
+
+  // DOM元素获取
+  const chatHistory = document.getElementById('chat-history');
+  const userInputAI = document.getElementById('user-input-ai');
+  const sendButtonAI = document.getElementById('send-button-ai');
+
+  function addMessageToHistory(text, sender) {
+    const messageWrapper = document.createElement('div');
+    messageWrapper.className = `message-wrapper`;
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}-message`;
+    messageDiv.textContent = text;
+    messageWrapper.appendChild(messageDiv);
+    chatHistory.appendChild(messageWrapper);
+    chatHistory.scrollTop = chatHistory.scrollHeight;
+  }
+
+  function typeWriter(element, text, speed = 20) {
+    return new Promise((resolve) => {
+      let i = 0;
+      element.textContent = '';
+      function type() {
+        if (i < text.length) {
+          element.textContent += text.charAt(i);
+          i++;
+          setTimeout(type, speed);
+        } else {
+          resolve();
+        }
+      }
+      type();
+    });
+  }
+
+  async function sendMessageToAI(userMessage) {
+    if (!userMessage.trim()) return;
+    addMessageToHistory(userMessage, 'user');
+    userInputAI.value = '';
+    const aiMessageWrapper = document.createElement('div');
+    aiMessageWrapper.className = `message-wrapper`;
+    const aiMessageDiv = document.createElement('div');
+    aiMessageDiv.className = `message ai-message`;
+    aiMessageDiv.textContent = '...';
+    aiMessageWrapper.appendChild(aiMessageDiv);
+    chatHistory.appendChild(aiMessageWrapper);
+    chatHistory.scrollTop = chatHistory.scrollHeight;
+    userInputAI.disabled = true;
+    sendButtonAI.disabled = true;
+    try {
+      const requestBody = {
+        model: "Qwen/Qwen2-7B-Instruct",
+        messages: [{ "role": "user", "content": userMessage }],
+        stream: false
+      };
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${API_KEY}`
+        },
+        body: JSON.stringify(requestBody)
+      });
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: '无法解析错误响应' }));
+        throw new Error(`API请求失败: ${response.status} ${response.statusText} - ${JSON.stringify(errorData)}`);
+      }
+      const data = await response.json();
+      const aiResponse = data.choices[0].message.content.trim();
+      await typeWriter(aiMessageDiv, aiResponse);
+    } catch (error) {
+      console.error('请求AI服务时出错:', error);
+      aiMessageDiv.textContent = `请求出错了: ${error.message}`;
+    } finally {
+      userInputAI.disabled = false;
+      sendButtonAI.disabled = false;
+      userInputAI.focus();
+    }
+  }
+
+  // 事件监听
+  sendButtonAI.addEventListener('click', () => {
+    sendMessageToAI(userInputAI.value);
+  });
+
+  userInputAI.addEventListener('keypress', (event) => {
+    if (event.key === 'Enter') {
+      sendMessageToAI(userInputAI.value);
+    }
+  });
+</script>
+</body>
+</html>

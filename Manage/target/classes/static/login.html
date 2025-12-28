@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快递驿站 | 后台登录</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            padding: 20px;
+        }
+
+        .login-container {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+            width: 450px;
+            max-width: 90%;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-header {
+            background: linear-gradient(90deg, #4361ee, #4895ef);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .login-header h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .login-header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .login-form {
+            padding: 40px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #343a40;
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4361ee;
+            font-size: 20px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 18px 20px 18px 60px;
+            font-size: 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #4361ee;
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.15);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(90deg, #4361ee, #4895ef);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(67, 97, 238, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-footer {
+            padding: 20px 30px;
+            text-align: center;
+            border-top: 1px solid #f0f0f0;
+            font-size: 16px;
+            color: #6c757d;
+        }
+
+        .login-footer a {
+            color: #4361ee;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .login-footer a:hover {
+            color: #3a0ca3;
+            text-decoration: underline;
+        }
+
+        .decoration {
+            position: absolute;
+            z-index: -1;
+        }
+
+        .decoration.circle {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: rgba(76, 201, 240, 0.15);
+            top: -100px;
+            right: -100px;
+        }
+
+        .decoration.square {
+            width: 200px;
+            height: 200px;
+            background: rgba(247, 37, 133, 0.1);
+            bottom: -80px;
+            left: -80px;
+            transform: rotate(45deg);
+        }
+
+        @media (max-width: 500px) {
+            .login-header {
+                padding: 30px 20px;
+            }
+
+            .login-header h2 {
+                font-size: 26px;
+            }
+
+            .login-form {
+                padding: 30px 20px;
+            }
+
+            .form-group input {
+                padding: 16px 15px 16px 50px;
+                font-size: 16px;
+            }
+
+            .login-btn {
+                padding: 16px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="decoration circle"></div>
+<div class="decoration square"></div>
+
+<div class="login-container">
+    <div class="login-header">
+        <h2><i class="fas fa-box-open"></i> 快递驿站</h2>
+        <p>后台管理系统登录</p>
+    </div>
+
+    <form id="loginForm" class="login-form">
+        <div class="form-group">
+            <label for="username"><i class="fas fa-user"></i> 用户名</label>
+            <div class="input-with-icon">
+                <i class="fas fa-user-circle"></i>
+                <input type="text" id="username" placeholder="请输入用户名" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="password"><i class="fas fa-lock"></i> 密码</label>
+            <div class="input-with-icon">
+                <i class="fas fa-key"></i>
+                <input type="password" id="password" placeholder="请输入密码" required>
+            </div>
+        </div>
+
+        <button type="submit" class="login-btn">
+            <i class="fas fa-sign-in-alt"></i> 登录系统
+        </button>
+    </form>
+
+    <div class="login-footer">
+        <p>© 2023 快递驿站后台管理系统 | <a href="award.html">取件登录</a></p>
+    </div>
+</div>
+
+<script src="js/login.js"></script>
+</body>
+</html>
